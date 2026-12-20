@@ -18,9 +18,9 @@ def speech_to_text(audio_bytes: bytes) -> tuple[str, str]:
     wav_io: io.BytesIO | None = None
     try:
       audio_segment = AudioSegment.from_file(audio_file, format="webm")
-        wav_io = io.BytesIO()
-        audio_segment.export(wav_io, format="wav")
-        wav_io.seek(0)
+      wav_io = io.BytesIO()
+      audio_segment.export(wav_io, format="wav")
+      wav_io.seek(0)
     except Exception:
         # Fallback if incoming bytes are already WAV and ffmpeg/avconv is unavailable
         audio_file.seek(0)
