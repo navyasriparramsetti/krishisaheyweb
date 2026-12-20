@@ -1,0 +1,6 @@
+.env
+.streamlit/secrets.toml
+krishisahay.db
+__pycache__/
+*.pyc
+*.mp3
