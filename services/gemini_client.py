@@ -142,7 +142,7 @@ def ask_gemini(prompt: str, override_key: Optional[str] = None) -> str:
     client = get_client(override_key)
     try:
         response = client.models.generate_content(
-            model="gemini-2.5-flash",
+            model="gemini-3.5-flash-lite",
             contents=prompt,
             config=types.GenerateContentConfig(
                 system_instruction=AGRONOMY_SYSTEM_INSTRUCTION,
@@ -214,7 +214,7 @@ def ask_agronomy_chat(
 
     try:
         response = client.models.generate_content(
-            model="gemini-2.5-flash",
+            model="gemini-3.5-flash-lite",
             contents=contents,
             config=types.GenerateContentConfig(
                 system_instruction=AGRONOMY_SYSTEM_INSTRUCTION,
