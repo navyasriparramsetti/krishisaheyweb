@@ -1,3 +1,13 @@
+streamlit>=1.50
+google-genai
+streamlit-mic-recorder==0.0.8
+SpeechRecognition>=3.11
+gTTS>=2.5
+pydub>=0.25.1
+audioop-lts; python_version >= "3.13"
+requests
+pandas
+altair
 streamlit
 google-genai
 streamlit-mic-recorder
