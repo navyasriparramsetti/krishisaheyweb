@@ -10,26 +10,30 @@ from gtts import gTTS
 from pydub import AudioSegment
 
 
-def speech_to_text(audio_bytes: bytes) -> tuple[str, str]:
+def speech_to_text(audio_bytes: bytes, language: str = "en-IN") -> tuple[str, str]:
     """Convert recorded microphone bytes to text. Returns (text, error_message)."""
-    recognizer = sr.Recognizer()
-    audio_file = io.BytesIO(audio_bytes)
+    if not audio_bytes:
+        return "", "No audio was recorded. Please try again."
 
-    wav_io: io.BytesIO | None = None
     try:
-      audio_segment = AudioSegment.from_file(audio_file, format="webm")
-      wav_io = io.BytesIO()
-      audio_segment.export(wav_io, format="wav")
-      wav_io.seek(0)
-    except Exception:
-        # Fallback if incoming bytes are already WAV and ffmpeg/avconv is unavailable
-        audio_file.seek(0)
-        wav_io = audio_file
+        # Name the WAV format so pydub can read it without FFmpeg.
+        is_wav = audio_bytes[:4] == b"RIFF" and audio_bytes[8:12] == b"WAVE"
+        segment = AudioSegment.from_file(
+            io.BytesIO(audio_bytes), format="wav" if is_wav else None
+        )
+        # Normalise to 16 kHz, mono, 16-bit PCM WAV.
+        segment = segment.set_frame_rate(16000).set_channels(1).set_sample_width(2)
+        wav_io = io.BytesIO()
+        segment.export(wav_io, format="wav")
+        wav_io.seek(0)
+    except Exception as exc:
+        return "", f"Audio conversion failed (check that FFmpeg is installed): {exc}"
 
+    recognizer = sr.Recognizer()
     try:
         with sr.AudioFile(wav_io) as source:
             audio_data = recognizer.record(source)
-        text = recognizer.recognize_google(audio_data)
+        text = recognizer.recognize_google(audio_data, language=language)
         return text, ""
     except sr.UnknownValueError:
         return "", "Could not understand audio clearly. Please speak closer to the microphone."
@@ -46,3 +50,4 @@ def speak_text(text: str, lang: str = "en") -> str:
     temp_file = tempfile.NamedTemporaryFile(delete=False, suffix=".mp3")
     tts.save(temp_file.name)
     return temp_file.name
+
