@@ -410,26 +410,31 @@ def render_ai_voice_advisory() -> None:
                 st.session_state["voice_chat_messages"] = []
                 st.session_state["active_voice_crop"] = ""
                 st.session_state["voice_transcript"] = ""
+                st.session_state["ks_voice_text"] = ""
                 st.rerun()
 
         audio = mic_recorder(
             start_prompt="Start Recording",
             stop_prompt="Stop Recording",
+            format="wav",
             key="ks_main_recorder",
         )
 
         if audio and audio.get("bytes"):
             st.audio(audio["bytes"])
-            spoken_text, err = speech_to_text(audio["bytes"])
-            if spoken_text:
-                st.session_state["voice_transcript"] = spoken_text
-                st.success(f"Recognized speech: {spoken_text}")
-            elif err:
-                st.error(err)
+            # The recorder returns the same clip on every rerun: transcribe it only once.
+            if audio.get("id") != st.session_state.get("last_audio_id"):
+                st.session_state["last_audio_id"] = audio.get("id")
+                spoken_text, err = speech_to_text(audio["bytes"])
+                if spoken_text:
+                    st.session_state["voice_transcript"] = spoken_text
+                    st.session_state["ks_voice_text"] = spoken_text
+                    st.success(f"Recognized speech: {spoken_text}")
+                elif err:
+                    st.error(err)
 
         voice_query = st.text_area(
             "Spoken or typed question",
-            value=st.session_state.get("voice_transcript", ""),
             placeholder="Record your voice above or type a crop question here",
             height=96,
             key="ks_voice_text",
@@ -1110,3 +1115,4 @@ def render_support() -> None:
                 "Allow microphone access in your browser, record your question, and press Get Spoken Answer. "
                 "You can also run the dedicated voice interface via `streamlit run voice.py`."
             )
+
